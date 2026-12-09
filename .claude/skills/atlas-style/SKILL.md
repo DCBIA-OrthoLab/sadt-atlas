@@ -190,6 +190,15 @@ Trois d'entre eux ne sont pas ce que leur nom suggère :
   disparaît au profit de `.mbar`. Toute barre fixe ajoutée doit se placer dans
   cet empilement de `z-index` : mbar 70, thème 75, tiroir 65, voile 60,
   recherche 60, page-bar 40, filtres 20.
+- **La barre DCBIA coiffe tout** (`assets/dcbia/dcbia-bar.css`, z-index 90,
+  posée par `sync_dcbia_bar` en dernière passe de `build.py`). Sa hauteur
+  `--dcbia-h` décale la sidebar, la page-bar, le sommaire, le bouton de thème,
+  la mbar, le tiroir et le voile : une nouvelle barre fixe doit l'ajouter à
+  son `top`. Elle est une `<div>`, jamais un `<header>` : `sync_videos` pose le
+  bloc vidéo après le premier `</header>` de la page, et une barre en
+  `<header>` l'aspirait dans la zone que la passe suivante efface (77 blocs
+  vidéo perdus au premier essai). Ses couleurs sont celles du site DCBIA, hors
+  thèmes, à dessein.
 - **Une piste de grille bornée par `--measure` réclame sa largeur maximale**
   quelle que soit la place offerte : `minmax(0, min(100%, var(--measure)))`,
   pas `minmax(0, var(--measure))`.

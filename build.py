@@ -1246,6 +1246,42 @@ def sync_theme(name="__use_nav__"):
     print(f"thème : {name or 'aucun (feuille de base seule)'}, {n} pages mises à jour")
 
 
+BAR_RX = re.compile(r'<!-- dcbia-bar -->.*?<!-- /dcbia-bar -->\n?', re.S)
+BAR_CSS_RX = re.compile(r'\n<link rel="stylesheet" href="[^"]*assets/dcbia/dcbia-bar\.css">')
+BODY_RX = re.compile(r'<body[^>]*>\n?')
+
+
+def sync_dcbia_bar():
+    """Pose la barre DCBIA (nav.dcbia_bar) en tête du <body> de chaque page,
+    et sa feuille en dernier dans le <head>, après le thème : elle décale la
+    sidebar, la page-bar et le sommaire, elle doit donc passer après eux.
+    Idempotent comme sync_theme. 404.html, à la racine, est servie à toute
+    profondeur : ses chemins sont absolus."""
+    on = getattr(nav, "DCBIA_BAR", False)
+    n = 0
+    for dp, dirs, fs in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d != ".git" and not d.startswith(".")]
+        for f in sorted(fs):
+            if not f.endswith(".html"):
+                continue
+            path = os.path.join(dp, f)
+            s = open(path, encoding="utf-8").read()
+            new = BAR_CSS_RX.sub("", BAR_RX.sub("", s))
+            if on and "</head>" in new and BODY_RX.search(new):
+                rel_path = os.path.relpath(path, ROOT)
+                rel = "/" if rel_path == "404.html" else "../" * rel_path.count(os.sep)
+                new = new.replace(
+                    "</head>",
+                    f'<link rel="stylesheet" href="{rel}assets/dcbia/dcbia-bar.css">\n</head>', 1)
+                m = BODY_RX.search(new)
+                body = m.group(0) if m.group(0).endswith("\n") else m.group(0) + "\n"
+                new = new[:m.start()] + body + nav.dcbia_bar(rel) + new[m.end():]
+            if new != s:
+                open(path, "w", encoding="utf-8").write(new)
+                n += 1
+    print(f"barre DCBIA : {'posée' if on else 'retirée'}, {n} pages mises à jour")
+
+
 def theme_from_argv():
     """--theme <nom> | --theme none, surcharge nav.THEME le temps d'un run."""
     import sys
@@ -1278,3 +1314,4 @@ if __name__ == "__main__":
             _idx, _c = build_lang(_l)
             write_constats(_l, _c)
     sync_theme(theme_from_argv())   # en dernier : les pages générées viennent d'être réécrites
+    sync_dcbia_bar()                # après le thème : sa feuille doit passer derrière
