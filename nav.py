@@ -37,6 +37,22 @@ THEME = "carnet"
 
 THEMES = ("ardoise", "papier", "clinique", "labo", "carnet", "signal")
 
+# ─────────────────────────────────────────────────────────────
+#  Barre DCBIA, en tête de chaque page : l'atlas se lit comme une
+#  section du site DCBIA (dépôt Website_DCBIA). Ses liens mènent à
+#  DCBIA_URL, sauf « Atlas » qui ramène à l'accueil de l'atlas.
+#  À l'achat du domaine, ne changer que DCBIA_URL puis relancer
+#  `python3 build.py`. DCBIA_BAR = False retire la barre partout.
+#  Le menu suit celui du site DCBIA, dans le même ordre : le garder
+#  aligné quand le site DCBIA change le sien.
+# ─────────────────────────────────────────────────────────────
+DCBIA_BAR = True
+DCBIA_URL = "https://dcbia.netlify.app/"
+DCBIA_MENU = [("Home", "index.html"), ("About", "index.html#about"),
+              ("Team", "team.html"), ("Research", "index.html#research"),
+              ("Projects", "projects.html"), ("Atlas", None),
+              ("News", "index.html#news")]
+
 
 
 # clé de catégorie -> libellé par langue
@@ -344,6 +360,32 @@ for _l, _loc in LOC.items():
 
 def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def dcbia_bar(rel):
+    """HTML de la barre DCBIA. `rel` mène de la page à la racine de l'atlas
+    ("", "../", "../../", ou "/" pour 404.html, servie à toute profondeur).
+    Le menu est doublé : en ligne sur grand écran, dans un volet <details>
+    sous 820 px (la feuille montre l'un ou l'autre). Entre les deux
+    marqueurs, tout est réécrit par build.py à chaque passe.
+    Une <div>, pas un <header> : sync_videos pose son bloc après le premier
+    </header> de la page, celui de .page-head, et la barre passe avant."""
+    links = "".join(
+        f'<a href="{rel}index.html" aria-current="page">{t}</a>' if h is None
+        else f'<a href="{DCBIA_URL}{h}">{t}</a>'
+        for t, h in DCBIA_MENU)
+    return (
+        '<!-- dcbia-bar -->\n'
+        '<div class="dcbia-bar" role="banner"><div class="dcbia-inner">'
+        f'<a class="dcbia-logo" href="{DCBIA_URL}index.html">DCBIA'
+        f'<img src="{rel}assets/dcbia/logo.png" alt="" width="32" height="32"></a>'
+        f'<nav class="dcbia-menu" aria-label="DCBIA">{links}</nav>'
+        '<details class="dcbia-dd"><summary aria-label="DCBIA menu">'
+        '<span></span><span></span><span></span></summary>'
+        f'<nav class="dcbia-menu" aria-label="DCBIA">{links}</nav></details>'
+        '</div></div>\n'
+        '<!-- /dcbia-bar -->\n'
+    )
 
 
 def same_page(lang, other, rel):

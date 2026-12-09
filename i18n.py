@@ -32,7 +32,9 @@ GENERATED = {"findings.html", "guide/index.html"}
 STRIP = [re.compile(r'<nav class="sidebar">.*?</nav>', re.S),
          re.compile(r'<!-- papers:start -->.*?<!-- papers:end -->', re.S),
          re.compile(r'<!-- video:start -->.*?<!-- video:end -->', re.S),
-         re.compile(r'\n\s*<link rel="stylesheet" href="[^"]*assets/themes/[^"]*">')]
+         re.compile(r'\n\s*<link rel="stylesheet" href="[^"]*assets/themes/[^"]*">'),
+         re.compile(r'<!-- dcbia-bar -->.*?<!-- /dcbia-bar -->\n?', re.S),
+         re.compile(r'\n<link rel="stylesheet" href="[^"]*assets/dcbia/dcbia-bar\.css">')]
 
 # Attributs dont la valeur est du texte à traduire.
 TEXT_ATTRS = {"title", "alt", "aria-label", "placeholder", "content"}
